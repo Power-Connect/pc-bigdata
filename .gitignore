@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.pyo
+.env
+*.egg-info/
+.DS_Store
+*.iml
+.idea/
+*.log
+airflow/logs/
+airflow/plugins/__pycache__/
+notebooks/.ipynb_checkpoints/

@@ -1,0 +1,209 @@
+{
+  "dashboard_title": "PowerConnect Analytics",
+  "description": "TANESCO smart meter analytics — consumption, anomalies, segmentation",
+  "version": "1.0.0",
+  "metadata": {
+    "timed_refresh_immune_slices": [],
+    "expanded_slices": {},
+    "refresh_frequency": 0,
+    "default_filters": "{}",
+    "color_scheme": "supersetColors",
+    "label_colors": {}
+  },
+  "position_json": {
+    "DASHBOARD_VERSION_KEY": "v2",
+    "ROOT_ID": {
+      "children": ["GRID_ID"],
+      "id": "ROOT_ID",
+      "type": "ROOT"
+    },
+    "GRID_ID": {
+      "children": ["ROW_TOP", "ROW_BOTTOM"],
+      "id": "GRID_ID",
+      "parents": ["ROOT_ID"],
+      "type": "GRID"
+    },
+    "ROW_TOP": {
+      "children": ["CHART_system_kpis", "CHART_daily_consumption"],
+      "id": "ROW_TOP",
+      "meta": { "background": "BACKGROUND_TRANSPARENT" },
+      "parents": ["ROOT_ID", "GRID_ID"],
+      "type": "ROW"
+    },
+    "ROW_BOTTOM": {
+      "children": ["CHART_anomaly_distribution", "CHART_customer_segments"],
+      "id": "ROW_BOTTOM",
+      "meta": { "background": "BACKGROUND_TRANSPARENT" },
+      "parents": ["ROOT_ID", "GRID_ID"],
+      "type": "ROW"
+    },
+    "CHART_system_kpis": {
+      "children": [],
+      "id": "CHART_system_kpis",
+      "meta": {
+        "chartId": 1,
+        "height": 50,
+        "sliceName": "System KPIs",
+        "width": 6
+      },
+      "parents": ["ROOT_ID", "GRID_ID", "ROW_TOP"],
+      "type": "CHART"
+    },
+    "CHART_daily_consumption": {
+      "children": [],
+      "id": "CHART_daily_consumption",
+      "meta": {
+        "chartId": 2,
+        "height": 50,
+        "sliceName": "Daily Consumption by Region",
+        "width": 6
+      },
+      "parents": ["ROOT_ID", "GRID_ID", "ROW_TOP"],
+      "type": "CHART"
+    },
+    "CHART_anomaly_distribution": {
+      "children": [],
+      "id": "CHART_anomaly_distribution",
+      "meta": {
+        "chartId": 3,
+        "height": 50,
+        "sliceName": "Anomaly Score Distribution",
+        "width": 6
+      },
+      "parents": ["ROOT_ID", "GRID_ID", "ROW_BOTTOM"],
+      "type": "CHART"
+    },
+    "CHART_customer_segments": {
+      "children": [],
+      "id": "CHART_customer_segments",
+      "meta": {
+        "chartId": 4,
+        "height": 50,
+        "sliceName": "Customer Segments",
+        "width": 6
+      },
+      "parents": ["ROOT_ID", "GRID_ID", "ROW_BOTTOM"],
+      "type": "CHART"
+    }
+  },
+  "slices": [
+    {
+      "slice_name": "System KPIs",
+      "viz_type": "big_number_total",
+      "datasource_type": "table",
+      "datasource_name": "dim_meters",
+      "params": {
+        "viz_type": "big_number_total",
+        "metric": {
+          "expressionType": "SIMPLE",
+          "column": {
+            "column_name": "meter_id",
+            "type": "VARCHAR"
+          },
+          "aggregate": "COUNT_DISTINCT",
+          "label": "Active Meters"
+        },
+        "adhoc_filters": [
+          {
+            "expressionType": "SIMPLE",
+            "subject": "is_active",
+            "operator": "==",
+            "comparator": "1",
+            "clause": "WHERE",
+            "filterOptionName": "filter_active"
+          }
+        ],
+        "header_font_size": 0.4,
+        "subheader": "Total Active Meters",
+        "time_range": "No filter"
+      }
+    },
+    {
+      "slice_name": "Daily Consumption by Region",
+      "viz_type": "bar",
+      "datasource_type": "table",
+      "datasource_name": "mv_daily_consumption_data",
+      "params": {
+        "viz_type": "bar",
+        "metrics": [
+          {
+            "expressionType": "SIMPLE",
+            "column": {
+              "column_name": "total_kwh",
+              "type": "FLOAT"
+            },
+            "aggregate": "SUM",
+            "label": "Total kWh"
+          }
+        ],
+        "groupby": ["region"],
+        "adhoc_filters": [
+          {
+            "expressionType": "SIMPLE",
+            "subject": "consumption_date",
+            "operator": "TEMPORAL_RANGE",
+            "comparator": "Last 30 days",
+            "clause": "WHERE",
+            "filterOptionName": "filter_last_30_days"
+          }
+        ],
+        "time_range": "Last 30 days",
+        "bar_stacked": false,
+        "show_legend": true,
+        "show_bar_value": true,
+        "x_axis_label": "Region",
+        "y_axis_label": "Total kWh"
+      }
+    },
+    {
+      "slice_name": "Anomaly Score Distribution",
+      "viz_type": "pie",
+      "datasource_type": "table",
+      "datasource_name": "fact_anomaly_scores",
+      "params": {
+        "viz_type": "pie",
+        "metric": {
+          "expressionType": "SIMPLE",
+          "column": {
+            "column_name": "anomaly_id",
+            "type": "VARCHAR"
+          },
+          "aggregate": "COUNT",
+          "label": "Count"
+        },
+        "groupby": ["anomaly_type"],
+        "adhoc_filters": [],
+        "time_range": "No filter",
+        "donut": false,
+        "show_legend": true,
+        "show_labels": true,
+        "label_type": "key_percent"
+      }
+    },
+    {
+      "slice_name": "Customer Segments",
+      "viz_type": "pie",
+      "datasource_type": "table",
+      "datasource_name": "dim_customer_segments",
+      "params": {
+        "viz_type": "pie",
+        "metric": {
+          "expressionType": "SIMPLE",
+          "column": {
+            "column_name": "customer_id",
+            "type": "VARCHAR"
+          },
+          "aggregate": "COUNT",
+          "label": "Customers"
+        },
+        "groupby": ["segment_label"],
+        "adhoc_filters": [],
+        "time_range": "No filter",
+        "donut": true,
+        "show_legend": true,
+        "show_labels": true,
+        "label_type": "key_percent"
+      }
+    }
+  ]
+}
